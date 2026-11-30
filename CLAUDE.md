@@ -55,10 +55,10 @@ infrastructure/<domain>   *RepositoryImpl (implements domain repo) → *JpaRepos
 
 ### Entity conventions (current commerce domains: user, point, brand, product, like)
 
-These entities do **not** extend `modules/jpa`'s `BaseEntity`. Instead each one:
+These entities do **not** extend `modules/jpa`'s template `BaseEntity` (it owns an `id` field and uses `ZonedDateTime`). Instead each one:
 - uses a named `@Id` column like `user_id` / `product_id` with `@GeneratedValue(strategy = IDENTITY)` (MySQL `AUTO_INCREMENT`); static factories (`User.of(...)`) take no id;
 - references other aggregates by id column (`ref_brand_id`), not JPA associations;
-- manages its own `createdAt`/`updatedAt`/`deletedAt` (`LocalDateTime`) with soft delete via `delete()`;
+- gets timestamps from a `modules/jpa` mapped superclass, filled by `@PrePersist`/`@PreUpdate` (`LocalDateTime`): `BaseTimeEntity` (`createdAt`, `updatedAt`) or `SoftDeleteEntity` (adds `deletedAt`, `isDeleted()`, idempotent `delete()`). `ProductLike` only has `createdAt` and sets it with its own `@PrePersist`;
 - uses `@NoArgsConstructor(access = PROTECTED)`, `@Getter`, a private constructor and a static factory.
 
 ## Conventions
