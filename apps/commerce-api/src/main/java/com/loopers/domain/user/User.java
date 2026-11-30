@@ -1,5 +1,6 @@
 package com.loopers.domain.user;
 
+import com.loopers.domain.SoftDeleteEntity;
 import com.loopers.support.error.CoreException;
 import com.loopers.support.error.ErrorType;
 import jakarta.persistence.*;
@@ -9,7 +10,6 @@ import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.regex.Pattern;
 
 @Entity
@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 )
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class User {
+public class User extends SoftDeleteEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -41,15 +41,6 @@ public class User {
 
     @Column(name = "email", nullable = false)
     private String email;
-
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
-    @Column(name = "deleted_at")
-    private LocalDateTime deletedAt;
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,7}$");
     private static final Pattern LOGIN_ID_PATTERN = Pattern.compile("^[A-Za-z0-9]{1,10}$");
@@ -76,31 +67,6 @@ public class User {
 
     public static User of(String loginId, String name, Gender gender, LocalDate birthDate, String email) {
         return new User(loginId, name, gender, birthDate, email);
-    }
-
-    public boolean isDeleted() {
-        return this.deletedAt != null;
-    }
-
-    /**
-     * 멱등하게 동작한다. 이미 삭제된 사용자는 최초 삭제 시각을 유지한다.
-     */
-    public void delete() {
-        if (this.deletedAt == null) {
-            this.deletedAt = LocalDateTime.now();
-        }
-    }
-
-    @PrePersist
-    private void prePersist() {
-        LocalDateTime now = LocalDateTime.now();
-        this.createdAt = now;
-        this.updatedAt = now;
-    }
-
-    @PreUpdate
-    private void preUpdate() {
-        this.updatedAt = LocalDateTime.now();
     }
 
     private void validateLoginId(String loginId) {

@@ -1,5 +1,6 @@
 package com.loopers.domain.product;
 
+import com.loopers.domain.SoftDeleteEntity;
 import com.loopers.support.error.CoreException;
 import com.loopers.support.error.ErrorType;
 import jakarta.persistence.*;
@@ -8,13 +9,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDateTime;
-
 @Entity
 @Table(name = "product")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Product {
+public class Product extends SoftDeleteEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,15 +36,6 @@ public class Product {
     @Enumerated(EnumType.STRING)
     private ProductStatus status;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
-    @Column(name = "deleted_at")
-    private LocalDateTime deletedAt;
-
     private Product(String name, Long brandId, Long price, Long stock, ProductStatus status) {
         validateName(name);
         validateBrandId(brandId);
@@ -58,31 +48,6 @@ public class Product {
         this.price = price;
         this.stock = stock;
         this.status = status;
-    }
-
-    public boolean isDeleted() {
-        return this.deletedAt != null;
-    }
-
-    /**
-     * 멱등하게 동작한다. 이미 삭제된 경우 최초 삭제 시각을 유지한다.
-     */
-    public void delete() {
-        if (this.deletedAt == null) {
-            this.deletedAt = LocalDateTime.now();
-        }
-    }
-
-    @PrePersist
-    private void prePersist() {
-        LocalDateTime now = LocalDateTime.now();
-        this.createdAt = now;
-        this.updatedAt = now;
-    }
-
-    @PreUpdate
-    private void preUpdate() {
-        this.updatedAt = LocalDateTime.now();
     }
 
     private void validateName(String name) {
