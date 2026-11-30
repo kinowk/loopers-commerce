@@ -48,8 +48,6 @@ public class Point {
         this.type = type;
         this.amount = amount;
         this.balance = balance;
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = this.createdAt;
     }
 
     public static Point of(Long userId, PointTransactionType type, Long amount, Long balance) {
@@ -76,6 +74,18 @@ public class Point {
 
         balance -= amount;
         return balance;
+    }
+
+    @PrePersist
+    private void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    private void preUpdate() {
+        this.updatedAt = LocalDateTime.now();
     }
 
     private void validateTransactionType(PointTransactionType type) {

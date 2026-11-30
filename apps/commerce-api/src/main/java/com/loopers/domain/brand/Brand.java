@@ -7,6 +7,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -42,21 +44,40 @@ public class Brand {
         validateName(name);
 
         this.name = name;
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = createdAt;
     }
 
     public static Brand of(String name) {
         return new Brand(name);
     }
 
+    public boolean isDeleted() {
+        return this.deletedAt != null;
+    }
+
+    /**
+     * 멱등하게 동작한다. 이미 삭제된 경우 최초 삭제 시각을 유지한다.
+     */
+    public void delete() {
+        if (this.deletedAt == null) {
+            this.deletedAt = LocalDateTime.now();
+        }
+    }
+
+    @PrePersist
+    private void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    private void preUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
     private void validateName(String name) {
         if (!StringUtils.hasText(name)) {
             throw new CoreException(ErrorType.BAD_REQUEST);
         }
-    }
-
-    public void delete() {
-        deletedAt = LocalDateTime.now();
     }
 }

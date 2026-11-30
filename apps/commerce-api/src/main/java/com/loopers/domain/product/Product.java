@@ -58,8 +58,31 @@ public class Product {
         this.price = price;
         this.stock = stock;
         this.status = status;
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = createdAt;
+    }
+
+    public boolean isDeleted() {
+        return this.deletedAt != null;
+    }
+
+    /**
+     * 멱등하게 동작한다. 이미 삭제된 경우 최초 삭제 시각을 유지한다.
+     */
+    public void delete() {
+        if (this.deletedAt == null) {
+            this.deletedAt = LocalDateTime.now();
+        }
+    }
+
+    @PrePersist
+    private void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    private void preUpdate() {
+        this.updatedAt = LocalDateTime.now();
     }
 
     private void validateName(String name) {

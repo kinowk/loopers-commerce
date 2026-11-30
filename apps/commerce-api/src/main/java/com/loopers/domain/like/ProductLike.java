@@ -7,6 +7,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -31,7 +32,7 @@ public class ProductLike {
     @Column(name = "ref_user_id", nullable = false, updatable = false)
     private Long userId;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     private ProductLike(Long productId, Long userId) {
@@ -40,11 +41,15 @@ public class ProductLike {
 
         this.productId = productId;
         this.userId = userId;
-        this.createdAt = LocalDateTime.now();
     }
 
     public static ProductLike of(Long productId, Long userId) {
         return new ProductLike(productId, userId);
+    }
+
+    @PrePersist
+    private void prePersist() {
+        this.createdAt = LocalDateTime.now();
     }
 
     private void validateProductId(Long productId) {
