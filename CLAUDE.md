@@ -28,7 +28,7 @@ docker-compose -f ./docker/monitoring-compose.yml up
 ## Module layout
 
 - `apps/*` — runnable Spring Boot apps (only these produce a BootJar): `commerce-api`, `commerce-batch`, `commerce-streamer`.
-- `modules/*` — reusable, domain-agnostic configuration (`jpa`, `redis`, `kafka`, `snowflake`). `jpa`/`redis`/`kafka` expose `testFixtures` (Testcontainers configs, `DatabaseCleanUp`, `RedisCleanUp`) consumed via `testImplementation(testFixtures(project(":modules:jpa")))`.
+- `modules/*` — reusable, domain-agnostic configuration (`jpa`, `redis`, `kafka`). `jpa`/`redis`/`kafka` expose `testFixtures` (Testcontainers configs, `DatabaseCleanUp`, `RedisCleanUp`) consumed via `testImplementation(testFixtures(project(":modules:jpa")))`.
 - `supports/*` — add-ons (`jackson`, `logging`, `monitoring`).
 - Shared config (`jpa.yml`, `redis.yml`, `logging.yml`, `monitoring.yml`) lives in the modules and is pulled into apps via `spring.config.import` in each app's `application.yml`.
 - A new module must be added to `settings.gradle.kts` and declared as a dependency in the consuming app's `build.gradle.kts`.
@@ -56,7 +56,7 @@ infrastructure/<domain>   *RepositoryImpl (implements domain repo) → *JpaRepos
 ### Entity conventions (current commerce domains: user, point, brand, product, like)
 
 These entities do **not** extend `modules/jpa`'s `BaseEntity`. Instead each one:
-- uses an explicit `@Id` like `user_id` / `product_id`, assigned from `com.loopers.snowflake.Snowflake#nextId()` in the service (no `@GeneratedValue`);
+- uses a named `@Id` column like `user_id` / `product_id` with `@GeneratedValue(strategy = IDENTITY)` (MySQL `AUTO_INCREMENT`); static factories (`User.of(...)`) take no id;
 - references other aggregates by id column (`ref_brand_id`), not JPA associations;
 - manages its own `createdAt`/`updatedAt`/`deletedAt` (`LocalDateTime`) with soft delete via `delete()`;
 - uses `@NoArgsConstructor(access = PROTECTED)`, `@Getter`, a private constructor and a static factory.
