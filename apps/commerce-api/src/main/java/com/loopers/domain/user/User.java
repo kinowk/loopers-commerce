@@ -19,6 +19,7 @@ import java.util.regex.Pattern;
 public class User {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_id", nullable = false, updatable = false)
     private Long userId;
 
@@ -51,7 +52,6 @@ public class User {
     private static final Pattern LOGIN_ID_PATTERN = Pattern.compile("^[A-Za-z0-9]{1,10}$");
 
     private User(
-            Long userId,
             String loginId,
             String name,
             Gender gender,
@@ -63,7 +63,6 @@ public class User {
         validateBirthDate(birthDate);
         validateEmail(email);
 
-        this.userId = userId;
         this.loginId = loginId;
         this.name = name;
         this.gender = gender;
@@ -73,8 +72,8 @@ public class User {
         this.updatedAt = this.createdAt;
     }
 
-    public static User of(Long userId, String loginId, String name, Gender gender, LocalDate birthDate, String email) {
-        return new User(userId, loginId, name, gender, birthDate, email);
+    public static User of(String loginId, String name, Gender gender, LocalDate birthDate, String email) {
+        return new User(loginId, name, gender, birthDate, email);
     }
 
     public void delete() {

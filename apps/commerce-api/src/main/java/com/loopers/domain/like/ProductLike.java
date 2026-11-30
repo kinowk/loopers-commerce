@@ -4,6 +4,8 @@ import com.loopers.support.error.CoreException;
 import com.loopers.support.error.ErrorType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -19,6 +21,7 @@ import java.time.LocalDateTime;
 public class ProductLike {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "product_like_id", nullable = false, updatable = false)
     private Long productLikeId;
 
@@ -31,18 +34,17 @@ public class ProductLike {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
-    private ProductLike(Long productLikeId, Long productId, Long userId) {
+    private ProductLike(Long productId, Long userId) {
         validateProductId(productId);
         validateUserId(userId);
 
-        this.productLikeId = productLikeId;
         this.productId = productId;
         this.userId = userId;
         this.createdAt = LocalDateTime.now();
     }
 
-    public static ProductLike of(Long productLikeId, Long productId, Long userId) {
-        return new ProductLike(productLikeId, productId, userId);
+    public static ProductLike of(Long productId, Long userId) {
+        return new ProductLike(productId, userId);
     }
 
     private void validateProductId(Long productId) {

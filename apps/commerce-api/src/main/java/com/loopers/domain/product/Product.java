@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 public class Product {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "product_id", nullable = false, updatable = false)
     private Long productId;
 
@@ -45,14 +46,13 @@ public class Product {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    private Product(Long productId, String name, Long brandId, Long price, Long stock, ProductStatus status) {
+    private Product(String name, Long brandId, Long price, Long stock, ProductStatus status) {
         validateName(name);
         validateBrandId(brandId);
         validatePrice(price);
         validateStock(stock);
         validateStatus(status);
 
-        this.productId = productId;
         this.name = name;
         this.brandId = brandId;
         this.price = price;
@@ -92,7 +92,7 @@ public class Product {
         }
     }
 
-    public static Product of(Long productId, String name, Long brandId, Long price, Long stock, ProductStatus status) {
-        return new Product(productId, name, brandId, price, stock, status);
+    public static Product of(String name, Long brandId, Long price, Long stock, ProductStatus status) {
+        return new Product(name, brandId, price, stock, status);
     }
 }

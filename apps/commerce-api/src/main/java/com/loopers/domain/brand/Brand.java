@@ -4,6 +4,8 @@ import com.loopers.support.error.CoreException;
 import com.loopers.support.error.ErrorType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -20,6 +22,7 @@ import java.time.LocalDateTime;
 public class Brand {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "brand_id", nullable = false, updatable = false)
     private Long brandId;
 
@@ -35,17 +38,16 @@ public class Brand {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    private Brand(Long brandId, String name) {
+    private Brand(String name) {
         validateName(name);
 
-        this.brandId = brandId;
         this.name = name;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = createdAt;
     }
 
-    public static Brand of(Long brandId, String name) {
-        return new Brand(brandId, name);
+    public static Brand of(String name) {
+        return new Brand(name);
     }
 
     private void validateName(String name) {

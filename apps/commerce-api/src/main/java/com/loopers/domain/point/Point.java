@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 public class Point {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "point_id", nullable = false, updatable = false)
     private Long pointId;
 
@@ -38,12 +39,11 @@ public class Point {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    private Point(Long pointId, Long userId, PointTransactionType type, Long amount, Long balance) {
+    private Point(Long userId, PointTransactionType type, Long amount, Long balance) {
         validateTransactionType(type);
         validateAmount(amount);
         validateBalance(balance);
 
-        this.pointId = pointId;
         this.userId = userId;
         this.type = type;
         this.amount = amount;
@@ -52,8 +52,8 @@ public class Point {
         this.updatedAt = this.createdAt;
     }
 
-    public static Point of(Long pointId, Long userId, PointTransactionType type, Long amount, Long balance) {
-        return new Point(pointId, userId, type, amount, balance);
+    public static Point of(Long userId, PointTransactionType type, Long amount, Long balance) {
+        return new Point(userId, type, amount, balance);
     }
 
     public long charge(Long amount) {
