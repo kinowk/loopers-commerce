@@ -13,7 +13,10 @@ import java.time.LocalDateTime;
 import java.util.regex.Pattern;
 
 @Entity
-@Table(name = "user")
+@Table(
+        name = "user",
+        uniqueConstraints = @UniqueConstraint(name = "uk_user_login_id", columnNames = "login_id")
+)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class User {
@@ -59,6 +62,7 @@ public class User {
             String email
     ) {
         validateLoginId(loginId);
+        validateName(name);
         validateGender(gender);
         validateBirthDate(birthDate);
         validateEmail(email);
@@ -68,16 +72,35 @@ public class User {
         this.gender = gender;
         this.birthDate = birthDate;
         this.email = email;
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = this.createdAt;
     }
 
     public static User of(String loginId, String name, Gender gender, LocalDate birthDate, String email) {
         return new User(loginId, name, gender, birthDate, email);
     }
 
+    public boolean isDeleted() {
+        return this.deletedAt != null;
+    }
+
+    /**
+     * 멱등하게 동작한다. 이미 삭제된 사용자는 최초 삭제 시각을 유지한다.
+     */
     public void delete() {
-        this.deletedAt = LocalDateTime.now();
+        if (this.deletedAt == null) {
+            this.deletedAt = LocalDateTime.now();
+        }
+    }
+
+    @PrePersist
+    private void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    private void preUpdate() {
+        this.updatedAt = LocalDateTime.now();
     }
 
     private void validateLoginId(String loginId) {
@@ -86,9 +109,15 @@ public class User {
         }
     }
 
+    private void validateName(String name) {
+        if (!StringUtils.hasText(name)) {
+            throw new CoreException(ErrorType.BAD_REQUEST, "이름은 필수입니다.");
+        }
+    }
+
     private void validateGender(Gender gender) {
         if (gender == null) {
-            throw new CoreException(ErrorType.BAD_REQUEST);
+            throw new CoreException(ErrorType.BAD_REQUEST, "성별은 필수입니다.");
         }
     }
 
@@ -96,14 +125,14 @@ public class User {
         if (birthDate == null) {
             throw new CoreException(ErrorType.BAD_REQUEST, "생년월일은 필수입니다.");
         }
-        if (LocalDate.now().isAfter(birthDate)) {
+        if (birthDate.isAfter(LocalDate.now())) {
             throw new CoreException(ErrorType.BAD_REQUEST, "생년월일은 미래일 수 없습니다.");
         }
     }
 
     private void validateEmail(String email) {
         if (!StringUtils.hasText(email) || !EMAIL_PATTERN.matcher(email).matches()) {
-            throw new CoreException(ErrorType.BAD_REQUEST, "생년월일 형식이 올바르지 않습니다.");
+            throw new CoreException(ErrorType.BAD_REQUEST, "이메일 형식이 올바르지 않습니다.");
         }
     }
 }
