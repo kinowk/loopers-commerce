@@ -11,7 +11,7 @@ public class BrandService {
 
     private final BrandRepository brandRepository;
 
-    public BrandResult.GetBrand findById(Long brandId) {
+    public BrandResult.GetBrand getBrand(Long brandId) {
         Brand brand = brandRepository.findById(brandId)
                 .orElseThrow(() -> new CoreException(ErrorType.NOT_FOUND));
         return BrandResult.GetBrand.from(brand);

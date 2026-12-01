@@ -28,7 +28,7 @@ class BrandServiceTest {
 
     @DisplayName("브랜드를 ID로 조회할 때, ")
     @Nested
-    class FindById {
+    class GetBrand {
 
         @DisplayName("존재하는 브랜드이면, 해당 브랜드 정보를 반환한다.")
         @Test
@@ -39,7 +39,7 @@ class BrandServiceTest {
             given(brandRepository.findById(brandId)).willReturn(Optional.of(brand));
 
             // act
-            BrandResult.GetBrand result = brandService.findById(brandId);
+            BrandResult.GetBrand result = brandService.getBrand(brandId);
 
             // assert
             assertAll(
@@ -58,7 +58,7 @@ class BrandServiceTest {
             given(brandRepository.findById(brandId)).willReturn(Optional.empty());
 
             // act
-            CoreException result = assertThrows(CoreException.class, () -> brandService.findById(brandId));
+            CoreException result = assertThrows(CoreException.class, () -> brandService.getBrand(brandId));
 
             // assert
             assertThat(result.getErrorType()).isEqualTo(ErrorType.NOT_FOUND);

@@ -14,7 +14,7 @@ public class BrandFacade {
     private final BrandService brandService;
 
     public BrandOutput.GetBrand getBrand(Long brandId) {
-        BrandResult.GetBrand result = brandService.findById(brandId);
+        BrandResult.GetBrand result = brandService.getBrand(brandId);
         return BrandOutput.GetBrand.from(result);
     }
 }
