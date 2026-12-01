@@ -8,11 +8,12 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/api/v1/users")
 public class UserV1Controller implements UserV1ApiSpec {
 
     private final UserFacade userFacade;
 
-    @PostMapping("/api/v1/users")
+    @PostMapping
     @Override
     public ApiResponse<UserResponse.Join> join(@RequestBody UserRequest.Join request) {
         UserOutput.Join output = userFacade.join(request.toInput());
@@ -20,7 +21,7 @@ public class UserV1Controller implements UserV1ApiSpec {
         return ApiResponse.success(response);
     }
 
-    @GetMapping("/api/v1/users/me")
+    @GetMapping("/me")
     @Override
     public ApiResponse<UserResponse.MyInfo> getMyInfo(@RequestHeader("X-USER-ID") Long userId) {
         UserOutput.MyInfo output = userFacade.getMyInfo(userId);
