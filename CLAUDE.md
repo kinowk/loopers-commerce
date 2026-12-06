@@ -57,7 +57,7 @@ infrastructure/<domain>   *RepositoryImpl (implements domain repo) → *JpaRepos
 
 These entities do **not** extend `modules/jpa`'s template `BaseEntity` (it owns an `id` field and uses `ZonedDateTime`). Instead each one:
 - uses a named `@Id` column like `user_id` / `product_id` with `@GeneratedValue(strategy = IDENTITY)` (MySQL `AUTO_INCREMENT`); static factories (`User.of(...)`) take no id;
-- references other aggregates by id column (`ref_brand_id`), not JPA associations;
+- references other entities by id column only (`ref_brand_id`, `ref_order_id`). **No JPA associations at all** (`@ManyToOne`, `@OneToMany`, `@OneToOne`, `@ManyToMany`), even for children inside one aggregate such as `OrderItem` → `Order`: save and load children through their own repository by the parent id, and combine them in the Service/Facade;
 - gets timestamps from a `modules/jpa` mapped superclass, filled by `@PrePersist`/`@PreUpdate` (`LocalDateTime`): `BaseTimeEntity` (`createdAt`, `updatedAt`) or `SoftDeleteEntity` (adds `deletedAt`, `isDeleted()`, idempotent `delete()`). `ProductLike` only has `createdAt` and sets it with its own `@PrePersist`;
 - uses `@NoArgsConstructor(access = PROTECTED)`, `@Getter`, a private constructor and a static factory.
 
