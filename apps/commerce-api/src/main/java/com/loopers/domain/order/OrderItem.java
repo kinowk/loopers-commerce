@@ -48,6 +48,7 @@ public class OrderItem {
 
         this.orderId = orderId;
         this.productId = productId;
+        this.productName = productName;
         this.price = price;
         this.quantity = quantity;
     }
