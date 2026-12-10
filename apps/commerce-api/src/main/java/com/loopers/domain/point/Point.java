@@ -22,29 +22,18 @@ public class Point extends BaseTimeEntity {
     @Column(name = "ref_user_id", nullable = false)
     private Long userId;
 
-    @Column(name = "type", nullable = false, updatable = false)
-    @Enumerated(EnumType.STRING)
-    private PointTransactionType type;
-
-    @Column(name = "amount", nullable = false)
-    private Long amount;
-
     @Column(name = "balance")
     private Long balance;
 
-    private Point(Long userId, PointTransactionType type, Long amount, Long balance) {
-        validateTransactionType(type);
-        validateAmount(amount);
+    private Point(Long userId, Long balance) {
         validateBalance(balance);
 
         this.userId = userId;
-        this.type = type;
-        this.amount = amount;
         this.balance = balance;
     }
 
-    public static Point of(Long userId, PointTransactionType type, Long amount, Long balance) {
-        return new Point(userId, type, amount, balance);
+    public static Point of(Long userId, Long balance) {
+        return new Point(userId, balance);
     }
 
     public long charge(Long amount) {
@@ -67,12 +56,6 @@ public class Point extends BaseTimeEntity {
 
         balance -= amount;
         return balance;
-    }
-
-    private void validateTransactionType(PointTransactionType type) {
-        if (type == null) {
-            throw new CoreException(ErrorType.BAD_REQUEST);
-        }
     }
 
     private void validateAmount(Long amount) {

@@ -2,5 +2,6 @@ package com.loopers.domain.point;
 
 public enum PointTransactionType {
     CHARGE,
-    DEDUCT
+    USE,
+    REFUND;
 }
