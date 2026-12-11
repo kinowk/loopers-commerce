@@ -32,7 +32,7 @@ public class UserResponse {
         }
     }
 
-    public record MyInfo(
+    public record GetUser(
             Long userId,
             String loginId,
             String name,
@@ -42,8 +42,8 @@ public class UserResponse {
             LocalDateTime createdAt,
             LocalDateTime updatedAt
     ) {
-        public static MyInfo from(UserOutput.MyInfo output) {
-            return new MyInfo(
+        public static GetUser from(UserOutput.GetUser output) {
+            return new GetUser(
                     output.userId(),
                     output.loginId(),
                     output.name(),

@@ -19,7 +19,7 @@ public interface UserV1ApiSpec {
             summary = "내 정보 조회",
             description = "X-USER-ID 헤더의 사용자 정보를 조회합니다. 존재하지 않거나 탈퇴한 사용자이면 404 를 응답합니다."
     )
-    ApiResponse<UserResponse.MyInfo> getMyInfo(
+    ApiResponse<UserResponse.GetUser> getUser(
             @Parameter(in = ParameterIn.HEADER, name = "X-USER-ID", description = "조회할 사용자 ID", required = true)
             Long userId
     );

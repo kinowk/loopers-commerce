@@ -17,7 +17,7 @@ public class UserResult {
             String email,
             LocalDateTime createdAt
     ) {
-        public static Join from(User user) {
+        public static Join from(com.loopers.domain.user.User user) {
             return new Join(
                     user.getUserId(),
                     user.getLoginId(),
@@ -30,7 +30,7 @@ public class UserResult {
         }
     }
 
-    public record MyInfo(
+    public record GetUser(
             Long userId,
             String loginId,
             String name,
@@ -40,8 +40,8 @@ public class UserResult {
             LocalDateTime createdAt,
             LocalDateTime updatedAt
     ) {
-        public static MyInfo from(User user) {
-            return new MyInfo(
+        public static GetUser from(com.loopers.domain.user.User user) {
+            return new GetUser(
                     user.getUserId(),
                     user.getLoginId(),
                     user.getName(),

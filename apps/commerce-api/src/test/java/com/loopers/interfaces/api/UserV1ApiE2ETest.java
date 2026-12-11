@@ -54,7 +54,7 @@ class UserV1ApiE2ETest {
 
     private User saveUser(String loginId) {
         return userJpaRepository.save(
-                User.of(loginId, "루퍼스", Gender.FEMALE, LocalDate.of(1995, 3, 15), "loopers@example.com")
+                com.loopers.domain.user.User.of(loginId, "루퍼스", Gender.FEMALE, LocalDate.of(1995, 3, 15), "loopers@example.com")
         );
     }
 
@@ -134,11 +134,11 @@ class UserV1ApiE2ETest {
 
     @DisplayName("GET /api/v1/users/me")
     @Nested
-    class GetMyInfo {
+    class GetUser {
 
-        private final ParameterizedTypeReference<ApiResponse<UserResponse.MyInfo>> responseType = new ParameterizedTypeReference<>() {};
+        private final ParameterizedTypeReference<ApiResponse<UserResponse.GetUser>> responseType = new ParameterizedTypeReference<>() {};
 
-        private ResponseEntity<ApiResponse<UserResponse.MyInfo>> getMyInfo(HttpHeaders headers) {
+        private ResponseEntity<ApiResponse<UserResponse.GetUser>> getMyInfo(HttpHeaders headers) {
             return testRestTemplate.exchange(ENDPOINT_ME, HttpMethod.GET, new HttpEntity<>(null, headers), responseType);
         }
 
@@ -155,10 +155,10 @@ class UserV1ApiE2ETest {
             User user = saveUser("loopers01");
 
             // act
-            ResponseEntity<ApiResponse<UserResponse.MyInfo>> response = getMyInfo(userIdHeader(user.getUserId()));
+            ResponseEntity<ApiResponse<UserResponse.GetUser>> response = getMyInfo(userIdHeader(user.getUserId()));
 
             // assert
-            UserResponse.MyInfo data = response.getBody().data();
+            UserResponse.GetUser data = response.getBody().data();
             assertAll(
                     () -> assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK),
                     () -> assertThat(data.userId()).isEqualTo(user.getUserId()),
@@ -174,7 +174,7 @@ class UserV1ApiE2ETest {
         @Test
         void returnsNotFound_whenUserDoesNotExist() {
             // act
-            ResponseEntity<ApiResponse<UserResponse.MyInfo>> response = getMyInfo(userIdHeader(-1L));
+            ResponseEntity<ApiResponse<UserResponse.GetUser>> response = getMyInfo(userIdHeader(-1L));
 
             // assert
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
@@ -189,7 +189,7 @@ class UserV1ApiE2ETest {
             userJpaRepository.save(user);
 
             // act
-            ResponseEntity<ApiResponse<UserResponse.MyInfo>> response = getMyInfo(userIdHeader(user.getUserId()));
+            ResponseEntity<ApiResponse<UserResponse.GetUser>> response = getMyInfo(userIdHeader(user.getUserId()));
 
             // assert
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
@@ -199,7 +199,7 @@ class UserV1ApiE2ETest {
         @Test
         void returnsBadRequest_whenUserIdHeaderIsMissing() {
             // act
-            ResponseEntity<ApiResponse<UserResponse.MyInfo>> response = getMyInfo(new HttpHeaders());
+            ResponseEntity<ApiResponse<UserResponse.GetUser>> response = getMyInfo(new HttpHeaders());
 
             // assert
             assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);

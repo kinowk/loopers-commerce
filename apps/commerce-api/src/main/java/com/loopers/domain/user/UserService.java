@@ -16,7 +16,7 @@ public class UserService {
             throw new CoreException(ErrorType.CONFLICT, "이미 사용 중인 ID 입니다.");
         }
 
-        User user = User.of(
+        User user = com.loopers.domain.user.User.of(
                 command.loginId(),
                 command.name(),
                 command.gender(),
@@ -27,10 +27,10 @@ public class UserService {
         return UserResult.Join.from(savedUser);
     }
 
-    public UserResult.MyInfo getMyInfo(Long userId) {
+    public UserResult.GetUser getUser(Long userId) {
         User user = userRepository.findById(userId)
                 .filter(found -> !found.isDeleted())
                 .orElseThrow(() -> new CoreException(ErrorType.NOT_FOUND, "존재하지 않는 사용자입니다."));
-        return UserResult.MyInfo.from(user);
+        return UserResult.GetUser.from(user);
     }
 }

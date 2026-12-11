@@ -19,8 +19,8 @@ public class UserFacade {
         return UserOutput.Join.from(result);
     }
 
-    public UserOutput.MyInfo getMyInfo(Long userId) {
-        UserResult.MyInfo result = userService.getMyInfo(userId);
-        return UserOutput.MyInfo.from(result);
+    public UserOutput.GetUser getUser(Long userId) {
+        UserResult.GetUser result = userService.getUser(userId);
+        return UserOutput.GetUser.from(result);
     }
 }

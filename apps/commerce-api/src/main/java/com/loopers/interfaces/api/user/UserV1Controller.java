@@ -23,9 +23,9 @@ public class UserV1Controller implements UserV1ApiSpec {
 
     @GetMapping("/me")
     @Override
-    public ApiResponse<UserResponse.MyInfo> getMyInfo(@RequestHeader("X-USER-ID") Long userId) {
-        UserOutput.MyInfo output = userFacade.getMyInfo(userId);
-        UserResponse.MyInfo response = UserResponse.MyInfo.from(output);
+    public ApiResponse<UserResponse.GetUser> getUser(@RequestHeader("X-USER-ID") Long userId) {
+        UserOutput.GetUser output = userFacade.getUser(userId);
+        UserResponse.GetUser response = UserResponse.GetUser.from(output);
         return ApiResponse.success(response);
     }
 }
