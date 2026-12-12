@@ -1,5 +1,6 @@
 package com.loopers.application.user;
 
+import com.loopers.domain.point.PointService;
 import com.loopers.domain.user.UserResult;
 import com.loopers.domain.user.UserService;
 import lombok.RequiredArgsConstructor;
@@ -12,10 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserFacade {
 
     private final UserService userService;
+    private final PointService pointService;
 
     @Transactional
     public UserOutput.Join join(UserInput.Join input) {
         UserResult.Join result = userService.join(input.toCommand());
+        pointService.createInit(result.userId());
         return UserOutput.Join.from(result);
     }
 
