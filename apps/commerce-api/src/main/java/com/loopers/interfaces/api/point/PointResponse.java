@@ -34,13 +34,13 @@ public class PointResponse {
     public record GetPoint(
             Long pointId,
             Long userId,
-            Long amount
+            Long balance
     ) {
         public static GetPoint from(PointOutput.GetPoint output) {
             return new GetPoint(
                     output.pointId(),
                     output.userId(),
-                    output.amount()
+                    output.balance()
             );
         }
     }

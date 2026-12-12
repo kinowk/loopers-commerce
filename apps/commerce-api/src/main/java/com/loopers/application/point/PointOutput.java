@@ -34,7 +34,7 @@ public class PointOutput {
     public record GetPoint(
             Long pointId,
             Long userId,
-            Long amount
+            Long balance
     ) {
         public static GetPoint from(PointResult.GetPoint result) {
             return new GetPoint(
