@@ -25,7 +25,7 @@ public class PointHistory {
 
     @Column(name = "type", nullable = false, updatable = false)
     @Enumerated(EnumType.STRING)
-    private String type;
+    private PointTransactionType type;
 
     @Column(name = "amount", nullable = false)
     private Long amount;
@@ -36,7 +36,12 @@ public class PointHistory {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    private PointHistory(Long userId, String type, Long amount, Long orderId) {
+    @PrePersist
+    public void prePersist() {
+        createdAt = LocalDateTime.now();
+    }
+
+    private PointHistory(Long userId, PointTransactionType type, Long amount, Long orderId) {
         validateUserId(userId);
         validateType(type);
         validateAmount(amount);
@@ -53,7 +58,7 @@ public class PointHistory {
         }
     }
 
-    private void validateType(String type) {
+    private void validateType(PointTransactionType type) {
         if (type == null) {
             throw new CoreException(ErrorType.BAD_REQUEST);
         }
@@ -65,7 +70,11 @@ public class PointHistory {
         }
     }
 
-    public static PointHistory of(Long userId, String type, Long amount, Long orderId) {
+    public static PointHistory of(Long userId, PointTransactionType type, Long amount) {
+        return new PointHistory(userId, type, amount, null);
+    }
+
+    public static PointHistory of(Long userId, PointTransactionType type, Long amount, Long orderId) {
         return new PointHistory(userId, type, amount, orderId);
     }
 }
