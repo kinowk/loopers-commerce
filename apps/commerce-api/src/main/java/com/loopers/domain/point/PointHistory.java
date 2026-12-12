@@ -54,13 +54,13 @@ public class PointHistory {
 
     private void validateUserId(Long userId) {
         if (userId == null) {
-            throw new CoreException(ErrorType.BAD_REQUEST);
+            throw new CoreException(ErrorType.BAD_REQUEST, "사용자 정보가 옳바르지 않습니다.");
         }
     }
 
     private void validateType(PointTransactionType type) {
         if (type == null) {
-            throw new CoreException(ErrorType.BAD_REQUEST);
+            throw new CoreException(ErrorType.BAD_REQUEST, "포인트 이력 타입이 없습니다.");
         }
     }
 

@@ -9,7 +9,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "point")
+@Table(
+        name = "point",
+        uniqueConstraints = @UniqueConstraint(name = "uk_point_user_id", columnNames = "ref_user_id")
+)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Point extends BaseTimeEntity {
@@ -61,13 +64,13 @@ public class Point extends BaseTimeEntity {
 
     private void validateUserId(Long userId) {
         if (userId == null) {
-            throw new CoreException(ErrorType.BAD_REQUEST);
+            throw new CoreException(ErrorType.BAD_REQUEST, "사용자 정보가 옳바르지 않습니다.");
         }
     }
 
     private void validateAmount(Long amount) {
         if (amount == null || amount <= 0) {
-            throw new CoreException(ErrorType.BAD_REQUEST, "0원 보다 커야 합니다.");
+            throw new CoreException(ErrorType.BAD_REQUEST, "충전/사용 금액은 0원 보다 커야 합니다.");
         }
     }
 
