@@ -19,13 +19,14 @@ public class Point extends BaseTimeEntity {
     @Column(name = "point_id", nullable = false, updatable = false)
     private Long pointId;
 
-    @Column(name = "ref_user_id", nullable = false)
+    @Column(name = "ref_user_id", nullable = false, updatable = false)
     private Long userId;
 
-    @Column(name = "balance")
+    @Column(name = "balance", nullable = false)
     private Long balance;
 
     private Point(Long userId, Long balance) {
+        validateUserId(userId);
         validateBalance(balance);
 
         this.userId = userId;
@@ -56,6 +57,12 @@ public class Point extends BaseTimeEntity {
 
         balance -= amount;
         return balance;
+    }
+
+    private void validateUserId(Long userId) {
+        if (userId == null) {
+            throw new CoreException(ErrorType.BAD_REQUEST);
+        }
     }
 
     private void validateAmount(Long amount) {

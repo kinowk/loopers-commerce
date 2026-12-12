@@ -27,10 +27,10 @@ public class PointHistory {
     @Enumerated(EnumType.STRING)
     private PointTransactionType type;
 
-    @Column(name = "amount", nullable = false)
+    @Column(name = "amount", nullable = false, updatable = false)
     private Long amount;
 
-    @Column(name = "ref_order_id")
+    @Column(name = "ref_order_id", updatable = false)
     private Long orderId;
 
     @Column(name = "created_at", nullable = false, updatable = false)
